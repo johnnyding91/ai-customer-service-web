@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>AI Customer Support</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+}
+
+.chat{
+width:420px;
+margin:40px auto;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+#messages{
+height:350px;
+overflow:auto;
+border:1px solid #ddd;
+padding:10px;
+margin-bottom:10px;
+}
+
+input{
+width:75%;
+padding:8px;
+}
+
+button{
+padding:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="chat">
+
+<h2>AI Customer Service</h2>
+
+<div id="messages"></div>
+
+<input id="msg" placeholder="Ask something...">
+
+<button onclick="send()">Send</button>
+
+<button onclick="voice()">🎤</button>
+
+</div>
+
+<script>
+
+function add(sender,text){
+
+let box=document.getElementById("messages")
+
+box.innerHTML+=`<p><b>${sender}:</b> ${text}</p>`
+
+box.scrollTop=box.scrollHeight
+
+}
+
+function send(){
+
+let msg=document.getElementById("msg").value
+
+add("You",msg)
+
+fetch("ai-customer-service-production-c19e.up.railway.app/chat",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+message:msg,
+user:"user1"
+})
+
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+
+add("AI",data.reply)
+
+speak(data.reply)
+
+})
+
+}
+
+function speak(text){
+
+let speech=new SpeechSynthesisUtterance(text)
+
+speech.lang="zh-CN"
+
+speechSynthesis.speak(speech)
+
+}
+
+function voice(){
+
+let rec=new webkitSpeechRecognition()
+
+rec.lang="zh-CN"
+
+rec.start()
+
+rec.onresult=function(e){
+
+document.getElementById("msg").value=e.results[0][0].transcript
+
+send()
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>
